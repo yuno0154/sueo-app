@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1c1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="쉬어">
+<meta name="application-name" content="쉬어">
+<meta name="msapplication-TileColor" content="#1c1a2e">
+<meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+<title>쉬어 — 나만의 집중 운영체제</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Serif+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS: 황혼 팔레트 (mental rest theme) ── */
+:root {
+  /* base */
+  --ink:    #1c1a2e;   /* 깊은 인디고 밤 */
+  --ink2:   #2e2b45;
+  --ink3:   #3d3a58;
+  --sand:   #f0ebe0;   /* 따뜻한 모래 */
+  --sand2:  #e8e0d0;
+  --sand3:  #d9cfbb;
+  --rose:   #c4816a;   /* 테라코타 로즈 */
+  --rose2:  #e8a98e;
+  --sage:   #7aab8e;   /* 세이지 그린 */
+  --sage2:  #a3c9b0;
+  --lavender:#a89ec9;  /* 연보라 */
+  --lav2:   #c8c2e0;
+  --amber:  #d4a843;   /* 황금 앰버 */
+  --mist:   rgba(240,235,224,0.06);
+  --mist2:  rgba(240,235,224,0.12);
+  --mist3:  rgba(240,235,224,0.22);
+  /* mode accents */
+  --self-a: #7aab8e;
+  --pomo-a: #c4816a;
+  --flow-a: #a89ec9;
+  /* type */
+  --t1: rgba(240,235,224,0.95);
+  --t2: rgba(240,235,224,0.6);
+  --t3: rgba(240,235,224,0.35);
+  /* radius */
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px;
+  /* ease */
+  --ease-calm: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── RESET & BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: 'Gowun Dodum', sans-serif;
+  background: var(--ink);
+  color: var(--t1);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── AMBIENT BACKGROUND ── */
+.ambient {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.amb-circle {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0;
+  animation: ambFloat 12s ease-in-out infinite;
+}
+.amb-1 { width: 320px; height: 320px; background: rgba(168,158,201,0.18); top: -60px; right: -40px; animation-delay: 0s; }
+.amb-2 { width: 260px; height: 260px; background: rgba(196,129,106,0.12); bottom: 80px; left: -60px; animation-delay: 4s; }
+.amb-3 { width: 200px; height: 200px; background: rgba(122,171,142,0.1); top: 40%; left: 30%; animation-delay: 8s; }
+@keyframes ambFloat {
+  0%,100% { opacity: 0.6; transform: translate(0,0) scale(1); }
+  50% { opacity: 1; transform: translate(15px,-20px) scale(1.08); }
+}
+
+/* ── SCREEN SYSTEM ── */
+.screen { display: none; min-height: 100vh; min-height: -webkit-fill-available; position: relative; z-index: 1; flex-direction: column; }
+.screen.active { display: flex; }
+.screen.entering { animation: screenIn 0.45s var(--ease-calm) both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── ONBOARDING ── */
+#sc-onboard {
+  align-items: center; justify-content: center;
+  padding: 48px 28px; text-align: center;
+}
+.ob-logo { font-size: 52px; margin-bottom: 20px; animation: breathe 4s ease-in-out infinite; }
+@keyframes breathe { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+.ob-title { font-family: 'Noto Serif KR', serif; font-size: 30px; font-weight: 300; color: var(--t1); letter-spacing: -0.5px; margin-bottom: 10px; line-height: 1.3; }
+.ob-sub { font-size: 14px; color: var(--t2); line-height: 1.8; margin-bottom: 40px; }
+.ob-scroll { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 0; }
+.ob-page { display: none; flex-direction: column; align-items: center; animation: screenIn .4s ease both; }
+.ob-page.active { display: flex; }
+.ob-page-ico { font-size: 44px; margin-bottom: 18px; }
+.ob-page-title { font-family: 'Noto Serif KR', serif; font-size: 20px; font-weight: 400; color: var(--t1); margin-bottom: 10px; }
+.ob-page-desc { font-size: 13px; color: var(--t2); line-height: 1.8; text-align: center; margin-bottom: 28px; max-width: 300px; }
+.ob-card { background: var(--mist2); border: 1px solid var(--mist3); border-radius: var(--r-lg); padding: 16px 20px; width: 100%; margin-bottom: 10px; text-align: left; }
+.ob-card-title { font-size: 13px; font-weight: 500; color: var(--t1); margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+.ob-card-desc { font-size: 12px; color: var(--t2); line-height: 1.65; }
+.ob-dots { display: flex; gap: 8px; margin: 16px 0 24px; justify-content: center; }
+.ob-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mist3); transition: background .3s, width .3s; }
+.ob-dot.active { background: var(--lavender); width: 20px; border-radius: 3px; }
+.ob-nav { display: flex; gap: 10px; width: 100%; }
+.ob-btn-skip { flex: 1; padding: 14px; border-radius: var(--r-md); border: 1px solid var(--mist3); background: transparent; color: var(--t2); font-family: 'Gowun Dodum', sans-serif; font-size: 13px; cursor: pointer; transition: background .2s; }
+.ob-btn-skip:hover { background: var(--mist); }
+.ob-btn-next { flex: 2; padding: 14px; border-radius: var(--r-md); border: none; background: var(--lavender); color: var(--ink); font-family: 'Gowun Dodum', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity .2s, transform .15s; }
+.ob-btn-next:hover { opacity: .9; transform: translateY(-1px); }
+.ob-btn-next:active { transform: scale(.97); }
+
+/* ── SELECT ── */
+#sc-sel { padding: 0 22px 50px; }
+.sel-top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 16px; }
+.sel-logo { font-family: 'Noto Serif KR', serif; font-size: 18px; font-weight: 300; color: var(--t1); letter-spacing: .02em; }
+.sel-help-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--mist3); background: transparent; color: var(--t2); font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; }
+.sel-help-btn:hover { background: var(--mist2); }
+
+/* status panel */
+.status-panel { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 14px; }
+.sp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sp-label { font-size: 10px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; }
+.sp-coins { display: flex; gap: 8px; }
+.coin-chip { display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--t2); padding: 3px 8px; border-radius: 999px; background: var(--mist2); font-weight: 500; }
+.sp-bars { display: flex; flex-direction: column; gap: 7px; }
+.sp-bar-row { display: flex; align-items: center; gap: 8px; }
+.sp-bar-lbl { font-size: 10px; color: var(--t3); min-width: 50px; }
+.sp-bar-track { flex: 1; height: 5px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; }
+.sp-bar-fill { height: 100%; border-radius: 3px; transition: width .7s var(--ease-calm); }
+.sp-bar-num { font-size: 10px; color: var(--t3); min-width: 30px; text-align: right; }
+
+/* monthly mini */
+.month-mini { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 14px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: background .2s; }
+.month-mini:hover { background: var(--mist2); }
+.mm-dots { display: flex; gap: 5px; }
+.mm-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.1); transition: background .3s; }
+.mm-dot.done { background: var(--sage); }
+.mm-dot.active { background: var(--rose2); }
+.mm-info { flex: 1; }
+.mm-stage { font-size: 12px; font-weight: 500; color: var(--t1); }
+.mm-hint { font-size: 10px; color: var(--t3); margin-top: 1px; }
+.mm-arrow { font-size: 14px; color: var(--t3); }
+
+.sel-section-lbl { font-size: 10px; color: var(--t3); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+
+/* OS cards */
+.os-cards { display: flex; flex-direction: column; gap: 10px; }
+.osc {
+  border-radius: var(--r-lg); padding: 20px 22px; cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform .3s var(--ease-spring), border-color .2s, background .2s;
+  position: relative; overflow: hidden;
+  animation: screenIn .6s ease both;
+}
+.osc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .2s; }
+.osc:hover { transform: translateY(-3px); }
+.osc:active { transform: scale(.98); }
+.osc.self { background: rgba(122,171,142,.08); border-color: rgba(122,171,142,.2); animation-delay: .1s; }
+.osc.pomo { background: rgba(196,129,106,.08); border-color: rgba(196,129,106,.2); animation-delay: .2s; }
+.osc.flow { background: rgba(168,158,201,.08); border-color: rgba(168,158,201,.2); animation-delay: .3s; }
+.osc.self:hover { border-color: rgba(122,171,142,.5); background: rgba(122,171,142,.13); }
+.osc.pomo:hover { border-color: rgba(196,129,106,.5); background: rgba(196,129,106,.13); }
+.osc.flow:hover { border-color: rgba(168,158,201,.5); background: rgba(168,158,201,.13); }
+.osc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+.osc-ico { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; }
+.self .osc-ico { background: rgba(122,171,142,.18); }
+.pomo .osc-ico { background: rgba(196,129,106,.18); }
+.flow .osc-ico { background: rgba(168,158,201,.18); }
+.osc-badge { font-size: 10px; letter-spacing: .08em; padding: 3px 9px; border-radius: 999px; font-weight: 500; }
+.self .osc-badge { background: rgba(122,171,142,.2); color: var(--sage2); }
+.pomo .osc-badge { background: rgba(196,129,106,.2); color: var(--rose2); }
+.flow .osc-badge { color: var(--ink); background: var(--lavender); }
+.osc-name { font-family: 'Noto Serif KR', serif; font-size: 17px; font-weight: 400; margin-bottom: 3px; color: var(--t1); }
+.osc-sub { font-size: 11px; color: var(--t3); margin-bottom: 8px; }
+.osc-desc { font-size: 12px; color: var(--t2); line-height: 1.65; }
+.osc-reward { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11px; }
+.self .osc-reward { color: var(--sage2); }
+.pomo .osc-reward { color: var(--rose2); }
+.flow .osc-reward { color: var(--lav2); }
+
+/* ── SESSION ── */
+#sc-ses { min-height: 100vh; }
+.ses-bg-layer { position: fixed; inset: 0; z-index: 0; transition: background 1s var(--ease-calm); }
+.ses-cnt { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: -webkit-fill-available; padding: 0 24px 32px; }
+.ses-top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0 0; }
+.ib { background: var(--mist2); border: 1px solid var(--mist3); border-radius: 12px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: background .2s; color: var(--t1); }
+.ib:hover { background: var(--mist3); }
+.ses-tr { display: flex; gap: 6px; }
+.mpill { font-size: 11px; padding: 5px 14px; border-radius: 999px; background: var(--mist2); border: 1px solid var(--mist3); font-weight: 500; color: var(--t1); }
+
+/* mini HP/coin in session */
+.ses-status { display: flex; gap: 6px; justify-content: center; padding: 8px 0; }
+.ss-chip { display: flex; align-items: center; gap: 4px; background: var(--mist); border: 1px solid var(--mist2); border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--t2); }
+
+/* timer */
+.timer-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0; }
+.tv { position: relative; width: 196px; height: 196px; margin-bottom: 22px; }
+.tr-svg { transform: rotate(-90deg); transform-origin: center; }
+.rb { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 4; }
+.rf { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke .6s; }
+.rf.self-c { stroke: rgba(122,171,142,.85); }
+.rf.pomo-c { stroke: rgba(196,129,106,.85); }
+.rf.flow-c { stroke: rgba(168,158,201,.85); }
+.tc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.tph { font-size: 10px; letter-spacing: .15em; color: var(--t3); text-transform: uppercase; margin-bottom: 4px; }
+.td { font-family: 'Noto Serif KR', serif; font-size: 46px; font-weight: 300; color: var(--t1); letter-spacing: -1px; line-height: 1; }
+.tlb { font-size: 10px; color: var(--t3); margin-top: 5px; }
+
+/* breathing dot for flow */
+.breath-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lav2); margin: 6px 0; display: none; animation: breatheD 3s ease-in-out infinite; }
+.breath-dot.vis { display: block; }
+@keyframes breatheD { 0%,100%{transform:scale(1);opacity:.6;} 50%{transform:scale(2.2);opacity:1;} }
+
+.frh { text-align: center; font-size: 11px; color: var(--t2); margin-bottom: 6px; display: none; }
+.frh.vis { display: block; }
+
+/* feedback */
+.fb-card { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-md); padding: 14px 18px; margin-bottom: 14px; text-align: center; min-height: 62px; display: flex; align-items: center; justify-content: center; }
+.fb-txt { font-size: 13px; color: var(--t1); line-height: 1.7; transition: opacity .3s; }
+.fb-th { font-size: 10px; color: var(--t3); margin-top: 4px; letter-spacing: .04em; }
+.pomo-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+.pdot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3); transition: background .3s; }
+.pdot.dn { background: rgba(196,129,106,.85); border-color: transparent; }
+
+/* controls */
+.ses-ctrl { display: flex; flex-direction: column; gap: 8px; }
+.btn-main {
+  width: 100%; padding: 16px; border-radius: var(--r-md); border: none;
+  font-family: 'Gowun Dodum', sans-serif; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: transform .2s var(--ease-spring), opacity .15s;
+  color: var(--ink);
+}
+.btn-main:hover { transform: translateY(-1px); opacity: .95; }
+.btn-main:active { transform: scale(.97); }
+.btn-main.self-c { background: var(--sage); }
+.btn-main.pomo-c { background: var(--rose); color: #fff; }
+.btn-main.flow-c { background: var(--lavender); }
+.btn-sub { width: 100%; padding: 13px; border-radius: var(--r-md); border: 1px solid var(--mist2); background: transparent; color: var(--t2); font-family: 'Gowun Dodum', sans-serif; font-size: 13px; cursor: pointer; transition: background .15s; }
+.btn-sub:hover { background: var(--mist); }
+
+/* ── REWARD OVERLAY ── */
+.rov { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(20,18,40,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity .4s; padding: 24px; }
+.rov.show { opacity: 1; pointer-events: all; }
+.rov-box { background: var(--ink2); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-xl); padding: 32px 24px 24px; width: 100%; max-width: 360px; text-align: center; animation: rovPop .5s var(--ease-spring) both; }
+@keyframes rovPop { from{transform:scale(.78) translateY(24px);opacity:0;} to{transform:scale(1) translateY(0);opacity:1;} }
+.rov-ico { font-size: 60px; line-height: 1; margin-bottom: 8px; animation: icoIn .6s ease .15s both; }
+@keyframes icoIn { 0%{transform:scale(.3) rotate(-10deg);opacity:0;} 70%{transform:scale(1.15) rotate(3deg);} 100%{transform:scale(1) rotate(0);opacity:1;} }
+.rov-title { font-family: 'Noto Serif KR', serif; font-size: 20px; font-weight: 400; color: var(--t1); margin-bottom: 5px; }
+.rov-sub { font-size: 12px; color: var(--t2); line-height: 1.7; margin-bottom: 18px; font-style: italic; }
+.rov-gains { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.rov-coin { display: flex; align-items: center; gap: 4px; padding: 7px 14px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+.rc-self { background: rgba(122,171,142,.2); color: var(--sage2); }
+.rc-pomo { background: rgba(196,129,106,.2); color: var(--rose2); }
+.rc-flow { background: rgba(168,158,201,.2); color: var(--lav2); }
+.rc-bonus { background: rgba(212,168,67,.2); color: var(--amber); }
+.rov-stats { display: flex; gap: 8px; margin-bottom: 14px; }
+.rs { flex: 1; background: rgba(255,255,255,.05); border-radius: 12px; padding: 10px 6px; text-align: center; }
+.rs-ico { font-size: 16px; }
+.rs-val { font-size: 15px; font-weight: 500; margin: 3px 0 1px; }
+.rs-lbl { font-size: 10px; color: var(--t3); }
+.rov-badge { background: rgba(212,168,67,.1); border: 1px solid rgba(212,168,67,.3); border-radius: 12px; padding: 9px 14px; font-size: 12px; color: var(--amber); margin-bottom: 12px; display: none; }
+.rov-badge.show { display: block; }
+.rov-theory { background: rgba(255,255,255,.04); border-radius: 10px; padding: 10px 14px; font-size: 11px; color: var(--t3); line-height: 1.65; margin-bottom: 16px; border-left: 2px solid; text-align: left; }
+.rov-btn { width: 100%; padding: 14px; border-radius: var(--r-md); border: none; font-family: 'Gowun Dodum', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; color: var(--ink); transition: opacity .15s, transform .15s; }
+.rov-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+#cnv { position: fixed; inset: 0; z-index: 299; pointer-events: none; }
+
+/* ── DASHBOARD ── */
+#sc-dash { background: var(--ink); padding: 0 22px 48px; }
+.dash-head { display: flex; align-items: center; gap: 10px; padding: 20px 0 16px; }
+.dh-back { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--t2); padding: 4px; }
+.dh-title { font-family: 'Noto Serif KR', serif; font-size: 20px; font-weight: 300; color: var(--t1); flex: 1; }
+.dh-lv { font-size: 12px; color: var(--lavender); font-weight: 500; }
+
+.dash-section { margin-bottom: 20px; }
+.dash-sec-title { font-size: 10px; color: var(--t3); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+
+/* stat bars full */
+.stat-card { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-lg); padding: 16px 18px; }
+.stat-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.stat-row:last-child { margin-bottom: 0; }
+.stat-ico { font-size: 18px; width: 24px; text-align: center; }
+.stat-info { flex: 1; }
+.stat-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+.stat-name { font-size: 12px; font-weight: 500; color: var(--t1); }
+.stat-num { font-size: 11px; color: var(--t3); }
+.stat-track { height: 8px; background: rgba(255,255,255,.07); border-radius: 4px; overflow: hidden; }
+.stat-fill { height: 100%; border-radius: 4px; transition: width .8s var(--ease-calm); }
+.stat-hint { font-size: 11px; color: var(--t3); line-height: 1.6; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.05); }
+
+/* coin cards */
+.coin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.coin-card { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-md); padding: 14px 10px; text-align: center; }
+.cc-ico { font-size: 22px; margin-bottom: 6px; }
+.cc-val { font-family: 'Noto Serif KR', serif; font-size: 22px; font-weight: 300; color: var(--t1); }
+.cc-name { font-size: 10px; color: var(--t3); margin-top: 3px; }
+.cc-desc { font-size: 10px; margin-top: 4px; line-height: 1.4; }
+.cc-s { color: var(--sage2); }
+.cc-p { color: var(--rose2); }
+.cc-f { color: var(--lav2); }
+
+/* monthly panel */
+.month-panel { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-lg); padding: 16px 18px; }
+.mst { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.mst:last-child { border-bottom: none; padding-bottom: 0; }
+.mst-left { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+.mst-ico { font-size: 22px; }
+.mst-wk { font-size: 9px; color: var(--t3); text-align: center; margin-top: 3px; }
+.mst-body { flex: 1; }
+.mst-name { font-size: 13px; font-weight: 500; color: var(--t1); margin-bottom: 2px; }
+.mst-desc { font-size: 11px; color: var(--t3); line-height: 1.5; margin-bottom: 4px; }
+.mst-pb { display: flex; align-items: center; gap: 6px; }
+.mst-track { flex: 1; height: 4px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; }
+.mst-fill { height: 100%; border-radius: 2px; transition: width .6s; }
+.mst-pct { font-size: 10px; color: var(--t3); }
+.mst-tag { font-size: 10px; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-top: 4px; }
+.mst-done { background: rgba(122,171,142,.2); color: var(--sage2); }
+.mst-active { background: rgba(196,129,106,.15); color: var(--rose2); }
+.mst-locked { background: rgba(255,255,255,.06); color: var(--t3); }
+
+/* badges */
+.badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.bg-item { background: var(--mist); border: 1px solid var(--mist2); border-radius: var(--r-md); padding: 12px 6px; text-align: center; transition: transform .15s; }
+.bg-item:hover { transform: scale(1.04); }
+.bg-item.locked { opacity: .25; filter: grayscale(1); }
+.bg-ico { font-size: 22px; margin-bottom: 3px; }
+.bg-name { font-size: 9px; color: var(--t3); line-height: 1.3; }
+
+/* ── ONBOARD MANUAL CARDS ── */
+.manual-cards { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-bottom: 4px; }
+
+/* ── TOAST ── */
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink2); border: 1px solid var(--mist2); color: var(--t1); padding: 9px 18px; border-radius: 999px; font-size: 12px; opacity: 0; transition: opacity .3s, transform .3s; z-index: 400; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── SOUND PANEL ── */
+.sp-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-end; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.sp-overlay.open { opacity: 1; pointer-events: all; }
+.sp-sheet { width: 100%; background: var(--ink2); border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 22px 22px 36px; border-top: 1px solid var(--mist2); transform: translateY(20px); transition: transform .35s var(--ease-spring); }
+.sp-overlay.open .sp-sheet { transform: translateY(0); }
+.sp-title { font-family: 'Noto Serif KR', serif; font-size: 17px; font-weight: 300; color: var(--t1); margin-bottom: 16px; }
+.snd-opt { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.05); cursor: pointer; transition: opacity .15s; }
+.snd-opt:last-of-type { border-bottom: none; }
+.snd-opt:hover { opacity: .8; }
+.snd-ico { font-size: 20px; width: 28px; text-align: center; }
+.snd-info { flex: 1; }
+.snd-name { font-size: 13px; color: var(--t1); font-weight: 500; }
+.snd-sub { font-size: 11px; color: var(--t3); margin-top: 1px; }
+.snd-tog { width: 30px; height: 17px; border-radius: 9px; background: rgba(255,255,255,.12); position: relative; transition: background .2s; flex-shrink: 0; }
+.snd-tog::after { content: ''; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,.5); transition: transform .2s; }
+.snd-tog.on { background: var(--sage); }
+.snd-tog.on::after { transform: translateX(13px); background: #fff; }
+.sp-close { width: 100%; padding: 13px; border-radius: var(--r-md); border: 1px solid var(--mist2); background: transparent; color: var(--t2); font-family: 'Gowun Dodum', sans-serif; font-size: 13px; cursor: pointer; margin-top: 12px; transition: background .2s; }
+.sp-close:hover { background: var(--mist); }
+
+@keyframes fu { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+@keyframes fd { from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:translateY(0);} }
+</style>
+</head>
+<body>
+
+<!-- Ambient lights -->
+<div class="ambient">
+  <div class="amb-circle amb-1"></div>
+  <div class="amb-circle amb-2"></div>
+  <div class="amb-circle amb-3"></div>
+</div>
+
+<canvas id="cnv"></canvas>
+
+<!-- ── ONBOARDING / MANUAL ── -->
+<div class="screen active entering" id="sc-onboard">
+  <div class="ob-scroll" id="ob-scroll">
+
+    <!-- Page 0: Welcome -->
+    <div class="ob-page active" id="ob-0">
+      <div class="ob-logo">🌙</div>
+      <div class="ob-title">쉬어</div>
+      <div class="ob-sub">집중과 휴식의 리듬을 되찾는<br>나만의 운영체제</div>
+    </div>
+
+    <!-- Page 1: 3 modes -->
+    <div class="ob-page" id="ob-1">
+      <div class="ob-page-ico">🗂</div>
+      <div class="ob-page-title">3가지 휴식 방식</div>
+      <div class="ob-page-desc">오늘 나에게 맞는 집중 방식을 고르세요.<br>선택할 때마다 내재 동기가 강해집니다.</div>
+      <div class="manual-cards">
+        <div class="ob-card">
+          <div class="ob-card-title"><span>〜</span> 자율 휴식</div>
+          <div class="ob-card-desc">타이머 없이 스스로 결정. 원할 때 쉬고 원하는 만큼 집중합니다. <b style="color:var(--sage2)">🍃 자유 에너지</b> 획득. 스스로 끝내면 ×1.5 보너스.</div>
+        </div>
+        <div class="ob-card">
+          <div class="ob-card-title"><span>⚙</span> 뽀모도로</div>
+          <div class="ob-card-desc">25분 집중 / 5분 휴식 반복. 규칙이 나를 대신 결정합니다. <b style="color:var(--rose2)">🍅 집중 토큰</b> 획득. 4연속 완주 시 보너스 50.</div>
+        </div>
+        <div class="ob-card">
+          <div class="ob-card-title"><span>∿</span> 플로우타임 ★</div>
+          <div class="ob-card-desc">몰입이 끝날 때까지 흐릅니다. 집중 시간에 비례해 휴식이 계산됩니다. <b style="color:var(--lav2)">〰 플로우 결정</b> 획득. 깊을수록 큰 보상.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 2: 3-layer reward -->
+    <div class="ob-page" id="ob-2">
+      <div class="ob-page-ico">⚡</div>
+      <div class="ob-page-title">3층 보상 시스템</div>
+      <div class="ob-page-desc">집중할수록 능력치가 오르고<br>화폐가 쌓이며 습관이 업그레이드됩니다.</div>
+      <div class="manual-cards">
+        <div class="ob-card">
+          <div class="ob-card-title">층 1 — 모드별 화폐 (즉각 보상)</div>
+          <div class="ob-card-desc">모드에 따라 다른 화폐를 획득합니다. 세션이 끝날 때마다 화폐가 지급되고 대시보드에 누적됩니다.</div>
+        </div>
+        <div class="ob-card">
+          <div class="ob-card-title">층 2 — HP / MP / XP</div>
+          <div class="ob-card-desc">❤ HP: 집중하면 오름. 무리하면 내림.<br>💙 MP: 휴식하면 회복. 높을수록 집중 깊이 증가.<br>⭐ XP: 경험치. 100 모으면 레벨업.</div>
+        </div>
+        <div class="ob-card">
+          <div class="ob-card-title">층 3 — 월간 습관 업그레이드</div>
+          <div class="ob-card-desc">씨앗 → 새싹 → 줄기 → 꽃. 화폐가 쌓이면 새 기능이 열립니다. 연속이 아닌 누적 방식이라 하루 빠져도 괜찮습니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page 3: sounds & feedback -->
+    <div class="ob-page" id="ob-3">
+      <div class="ob-page-ico">🎵</div>
+      <div class="ob-page-title">사운드 & 피드백</div>
+      <div class="ob-page-desc">학습과학 기반의 피드백이<br>집중 중간중간 자동으로 나타납니다.</div>
+      <div class="manual-cards">
+        <div class="ob-card">
+          <div class="ob-card-title">배경 사운드 4종</div>
+          <div class="ob-card-desc">빗소리 · Lo-fi · 숲 환경음 · 바이노럴 비트<br>세션 화면 우상단 ♪ 버튼으로 선택합니다.</div>
+        </div>
+        <div class="ob-card">
+          <div class="ob-card-title">이벤트 사운드</div>
+          <div class="ob-card-desc">시작: 싱잉볼 1타 / 뽀모도로 종료: 벨 2회<br>플로우 휴식: 페이드인 / 달성: 도-미-솔 멜로디</div>
+        </div>
+        <div class="ob-card">
+          <div class="ob-card-title">자동 피드백 문구</div>
+          <div class="ob-card-desc">30분, 60분, 90분마다 학습과학 이론 기반 피드백이 자동으로 표시됩니다. 억지로 읽지 않아도 됩니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared dots & nav -->
+    <div class="ob-dots">
+      <div class="ob-dot active" id="odd0"></div>
+      <div class="ob-dot" id="odd1"></div>
+      <div class="ob-dot" id="odd2"></div>
+      <div class="ob-dot" id="odd3"></div>
+    </div>
+    <div class="ob-nav">
+      <button class="ob-btn-skip" id="ob-skip" onclick="obSkip()">건너뛰기</button>
+      <button class="ob-btn-next" id="ob-next" onclick="obNext()">다음 →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SELECT ── -->
+<div class="screen" id="sc-sel">
+  <div style="padding:0 22px 50px;max-width:500px;margin:0 auto;width:100%;">
+    <div class="sel-top">
+      <div class="sel-logo">쉬어 🌙</div>
+      <button class="sel-help-btn" onclick="showScreen('onboard')" title="사용설명서">?</button>
+    </div>
+
+    <div class="status-panel">
+      <div class="sp-top">
+        <span class="sp-label">MY STATUS</span>
+        <div class="sp-coins">
+          <span class="coin-chip">🍃 <span id="sel-sc">0</span></span>
+          <span class="coin-chip">🍅 <span id="sel-pc">0</span></span>
+          <span class="coin-chip">〰 <span id="sel-fc">0</span></span>
+        </div>
+      </div>
+      <div class="sp-bars">
+        <div class="sp-bar-row">
+          <span class="sp-bar-lbl">❤ 집중력</span>
+          <div class="sp-bar-track"><div class="sp-bar-fill" id="sel-hp" style="background:var(--sage);width:80%;"></div></div>
+          <span class="sp-bar-num" id="sel-hp-n">80</span>
+        </div>
+        <div class="sp-bar-row">
+          <span class="sp-bar-lbl">💙 회복력</span>
+          <div class="sp-bar-track"><div class="sp-bar-fill" id="sel-mp" style="background:var(--lavender);width:60%;"></div></div>
+          <span class="sp-bar-num" id="sel-mp-n">60</span>
+        </div>
+        <div class="sp-bar-row">
+          <span class="sp-bar-lbl">⭐ 경험치</span>
+          <div class="sp-bar-track"><div class="sp-bar-fill" id="sel-xp" style="background:var(--amber);width:35%;"></div></div>
+          <span class="sp-bar-num" id="sel-xp-n">35%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="month-mini" onclick="showScreen('dash')">
+      <div class="mm-dots">
+        <div class="mm-dot" id="mmd0"></div>
+        <div class="mm-dot" id="mmd1"></div>
+        <div class="mm-dot" id="mmd2"></div>
+        <div class="mm-dot" id="mmd3"></div>
+      </div>
+      <div class="mm-info">
+        <div class="mm-stage" id="mm-stage">씨앗 단계</div>
+        <div class="mm-hint" id="mm-hint">대시보드 보기 →</div>
+      </div>
+      <div class="mm-arrow">›</div>
+    </div>
+
+    <div class="sel-section-lbl">오늘의 운영체제를 선택하세요</div>
+    <div class="os-cards">
+      <div class="osc self" onclick="selectMode('self')">
+        <div class="osc-top"><div class="osc-ico">〜</div><span class="osc-badge">자율 통제</span></div>
+        <div class="osc-name">자율 휴식</div>
+        <div class="osc-sub">Self-Regulated · 100% 내부 통제</div>
+        <div class="osc-desc">원할 때 쉬고, 원하는 만큼 집중합니다.</div>
+        <div class="osc-reward">🍃 자유 에너지 · 스스로 끝내면 ×1.5</div>
+      </div>
+      <div class="osc pomo" onclick="selectMode('pomo')">
+        <div class="osc-top"><div class="osc-ico">⚙</div><span class="osc-badge">외부 타이머</span></div>
+        <div class="osc-name">뽀모도로</div>
+        <div class="osc-sub">Pomodoro · 25분 집중 / 5분 휴식</div>
+        <div class="osc-desc">규칙이 나를 대신 결정합니다.</div>
+        <div class="osc-reward">🍅 집중 토큰 · 4연속 완주 +50 보너스</div>
+      </div>
+      <div class="osc flow" onclick="selectMode('flow')">
+        <div class="osc-top"><div class="osc-ico">∿</div><span class="osc-badge">★ 추천</span></div>
+        <div class="osc-name">플로우타임</div>
+        <div class="osc-sub">Flowtime · 시작은 나, 길이는 규칙</div>
+        <div class="osc-desc">몰입이 끝날 때까지 흐릅니다.</div>
+        <div class="osc-reward">〰 플로우 결정 · 깊을수록 큰 결정</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SESSION ── -->
+<div class="screen" id="sc-ses">
+  <div class="ses-bg-layer" id="ses-bg"></div>
+  <div class="ses-cnt">
+    <div class="ses-top" style="animation:fd .5s ease both;">
+      <button class="ib" onclick="goBack()">←</button>
+      <span class="mpill" id="mpill">자율 휴식</span>
+      <div class="ses-tr">
+        <button class="ib" onclick="showScreen('dash')" title="대시보드">📊</button>
+        <button class="ib" onclick="openSound()">♪</button>
+      </div>
+    </div>
+    <div class="ses-status">
+      <div class="ss-chip">❤ <span id="ss-hp">80</span></div>
+      <div class="ss-chip">💙 <span id="ss-mp">60</span></div>
+      <div class="ss-chip">🪙 <span id="ss-coin">0</span></div>
+    </div>
+    <div class="timer-area">
+      <div class="pomo-dots" id="pomo-dots" style="display:none;">
+        <div class="pdot" id="pd0"></div><div class="pdot" id="pd1"></div>
+        <div class="pdot" id="pd2"></div><div class="pdot" id="pd3"></div>
+      </div>
+      <div class="tv">
+        <svg class="tr-svg" width="196" height="196" viewBox="0 0 196 196">
+          <circle class="rb" cx="98" cy="98" r="86"/>
+          <circle class="rf self-c" id="rf" cx="98" cy="98" r="86" stroke-dasharray="540" stroke-dashoffset="0"/>
+        </svg>
+        <div class="tc">
+          <div class="tph" id="tph">집중</div>
+          <div class="td" id="td">25:00</div>
+          <div class="tlb" id="tlb">시작 버튼을 누르세요</div>
+        </div>
+      </div>
+      <div class="breath-dot" id="breath-dot"></div>
+      <div class="frh" id="frh"></div>
+      <div class="fb-card">
+        <div>
+          <div class="fb-txt" id="fb-txt">잠시 후 집중을 시작합니다.</div>
+          <div class="fb-th" id="fb-th"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ses-ctrl">
+      <button class="btn-main self-c" id="mb" onclick="handleMain()">집중 시작</button>
+      <button class="btn-sub" onclick="endSession(false)">세션 종료</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── REWARD ── -->
+<div class="rov" id="rov">
+  <div class="rov-box">
+    <div class="rov-ico" id="rov-ico">🌟</div>
+    <div class="rov-title" id="rov-title">세션 완료!</div>
+    <div class="rov-sub" id="rov-sub"></div>
+    <div class="rov-gains" id="rov-gains"></div>
+    <div class="rov-stats" id="rov-stats"></div>
+    <div class="rov-badge" id="rov-badge"></div>
+    <div class="rov-theory" id="rov-theory"></div>
+    <button class="rov-btn" id="rov-btn" onclick="closeReward()">대시보드에서 확인 📊</button>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div class="screen" id="sc-dash">
+  <div style="padding:0 22px 50px;max-width:500px;margin:0 auto;width:100%;">
+    <div class="dash-head">
+      <button class="dh-back" onclick="dashBack()">←</button>
+      <span class="dh-title">내 대시보드</span>
+      <span class="dh-lv" id="dh-lv">Lv.1</span>
+    </div>
+
+    <div class="dash-section">
+      <div class="dash-sec-title">능력치</div>
+      <div class="stat-card">
+        <div class="stat-row">
+          <div class="stat-ico">❤</div>
+          <div class="stat-info">
+            <div class="stat-top"><span class="stat-name">집중력 HP</span><span class="stat-num" id="d-hp-n">80 / 100</span></div>
+            <div class="stat-track"><div class="stat-fill" id="d-hp-f" style="background:var(--sage);width:80%;"></div></div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-ico">💙</div>
+          <div class="stat-info">
+            <div class="stat-top"><span class="stat-name">회복력 MP</span><span class="stat-num" id="d-mp-n">60 / 100</span></div>
+            <div class="stat-track"><div class="stat-fill" id="d-mp-f" style="background:var(--lavender);width:60%;"></div></div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-ico">⭐</div>
+          <div class="stat-info">
+            <div class="stat-top"><span class="stat-name">경험치 XP</span><span class="stat-num" id="d-xp-n">35 / 100</span></div>
+            <div class="stat-track"><div class="stat-fill" id="d-xp-f" style="background:var(--amber);width:35%;"></div></div>
+          </div>
+        </div>
+        <div class="stat-hint" id="d-hint">집중하면 HP↑, 무리하면 HP↓, 휴식하면 MP↑. MP가 높을수록 다음 세션이 깊어집니다.</div>
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <div class="dash-sec-title">집중 화폐</div>
+      <div class="coin-grid">
+        <div class="coin-card"><div class="cc-ico">🍃</div><div class="cc-val cc-s" id="d-sc">0</div><div class="cc-name">자유 에너지</div><div class="cc-desc cc-s">자율 휴식</div></div>
+        <div class="coin-card"><div class="cc-ico">🍅</div><div class="cc-val cc-p" id="d-pc">0</div><div class="cc-name">집중 토큰</div><div class="cc-desc cc-p">뽀모도로</div></div>
+        <div class="coin-card"><div class="cc-ico">〰</div><div class="cc-val cc-f" id="d-fc">0</div><div class="cc-name">플로우 결정</div><div class="cc-desc cc-f">플로우타임</div></div>
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <div class="dash-sec-title">이번 달 습관 업그레이드</div>
+      <div class="month-panel" id="month-panel"></div>
+    </div>
+
+    <div class="dash-section">
+      <div class="dash-sec-title">업적 배지</div>
+      <div class="badge-grid" id="badge-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SOUND PANEL -->
+<div class="sp-overlay" id="sp-ov" onclick="closeSoundBg(event)">
+  <div class="sp-sheet">
+    <div class="sp-title">배경 사운드</div>
+    <div class="snd-opt" onclick="toggleBg('rain')"><div class="snd-ico">🌧</div><div class="snd-info"><div class="snd-name">빗소리</div><div class="snd-sub">백색 소음 · 주의 분산 차단</div></div><div class="snd-tog" id="tg-rain"></div></div>
+    <div class="snd-opt" onclick="toggleBg('lofi')"><div class="snd-ico">🎵</div><div class="snd-info"><div class="snd-name">Lo-fi 앰비언트</div><div class="snd-sub">BPM 70 · 도파민 유지</div></div><div class="snd-tog" id="tg-lofi"></div></div>
+    <div class="snd-opt" onclick="toggleBg('forest')"><div class="snd-ico">🌲</div><div class="snd-info"><div class="snd-name">숲 환경음</div><div class="snd-sub">부교감 신경 활성 · 이완형</div></div><div class="snd-tog" id="tg-forest"></div></div>
+    <div class="snd-opt" onclick="toggleBg('binaural')"><div class="snd-ico">〰</div><div class="snd-info"><div class="snd-name">바이노럴 비트 40Hz</div><div class="snd-sub">이어폰 필요 · 감마파 동조</div></div><div class="snd-tog" id="tg-binaural"></div></div>
+    <button class="sp-close" onclick="closeSound()">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ─────────── STATE ─────────── */
+var S={hp:80,mp:60,xp:35,sc:0,pc:0,fc:0,totalMin:0,sessions:0,streak:0,badges:[],history:[]};
+var mode='self',tState='idle',tInt=null,secLeft=0,totSec=0,focSec=0,pomoCount=0;
+var audioCtx=null,bgSrc=null,bgGain=null,bgActive=null;
+var prevScr='onboard';
+var obPage=0;
+
+/* ─────────── ONBOARDING ─────────── */
+var OB_PAGES=4;
+function obNext(){
+  if(obPage<OB_PAGES-1){
+    document.getElementById('ob-'+obPage).classList.remove('active');
+    obPage++;
+    document.getElementById('ob-'+obPage).classList.add('active');
+    updateObDots();
+    if(obPage===OB_PAGES-1){
+      document.getElementById('ob-next').textContent='시작하기 ✓';
+      document.getElementById('ob-skip').style.display='none';
+    }
+  } else {
+    showScreen('sel');
+  }
+}
+function obSkip(){showScreen('sel');}
+function updateObDots(){
+  for(var i=0;i<OB_PAGES;i++){
+    var d=document.getElementById('odd'+i);
+    d.className='ob-dot'+(i===obPage?' active':'');
+  }
+}
+
+/* ─────────── SCREENS ─────────── */
+function showScreen(name){
+  prevScr=document.querySelector('.screen.active')&&document.querySelector('.screen.active').id.replace('sc-','');
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  var sc=document.getElementById('sc-'+name);
+  sc.classList.add('active','entering');
+  setTimeout(function(){sc.classList.remove('entering');},500);
+  if(name==='dash')updateDash();
+  if(name==='sel'){updateSel();}
+  if(name==='onboard'){obPage=0;for(var i=0;i<OB_PAGES;i++)document.getElementById('ob-'+i).classList.remove('active');document.getElementById('ob-0').classList.add('active');updateObDots();document.getElementById('ob-next').textContent='다음 →';document.getElementById('ob-skip').style.display='';}
+}
+function dashBack(){showScreen(prevScr&&prevScr!=='dash'?prevScr:'sel');}
+
+/* ─────────── CONFIG ─────────── */
+var MC={
+  self:{bg:'radial-gradient(ellipse at 30% 20%, rgba(122,171,142,.25) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(28,26,46,.9) 0%, var(--ink) 70%)',
+    pill:'자율 휴식',rc:'self-c',
+    sm:'지금 이 순간, 온전히 나의 선택입니다.',st:'자기결정이론 — 자율성이 내재 동기를 강화합니다',
+    fm:[{t:'30분째 집중 중이에요. 뇌가 활발히 일하고 있습니다.',h:'유능감 피드백 → 지속 동기 강화'},
+        {t:'잘 하고 있어요. 흐름을 유지하세요.',h:'진행 피드백 — Locke & Latham'},
+        {t:'90분이 지났어요. 작업기억이 포화될 수 있어요.',h:'인지 부하 이론 — Sweller'}],
+    bm:'쉬는 동안 뇌는 오늘 배운 것을 정리하고 있어요.',bh:'기억 공고화 — 휴식은 학습의 일부',
+    em:['오늘 스스로 선택하고 스스로 끝냈습니다.','집중한 시간만큼 뇌의 신경 연결이 강해졌어요.'],
+    rt:'자기결정이론 — 스스로 선택한 집중은 외부 강제보다 2배 오래 지속됩니다.',ri:'🍃',rtc:'#7aab8e'},
+  pomo:{bg:'radial-gradient(ellipse at 70% 10%, rgba(196,129,106,.22) 0%, transparent 55%), radial-gradient(ellipse at 20% 90%, rgba(28,26,46,.9) 0%, var(--ink) 70%)',
+    pill:'뽀모도로',rc:'pomo-c',
+    sm:'25분 동안 딱 한 가지에만 집중합니다.',st:'목표 설정 이론 — 구체적 단기 목표가 집중을 극대화',
+    fm:[{t:'잘 하고 있어요. 흐름이 좋습니다.',h:'강화 이론 — 진행 피드백으로 행동 강화'},
+        {t:'떠오른 생각은 메모장에 잠깐 적어두세요.',h:'인지적 방해 외재화 → 작업기억 확보'},
+        {t:'마지막 5분! 마무리할 시간이에요.',h:'마감 효과 — 집중도 마지막 급상승'}],
+    bm:'일어나서 물 한 잔 마시고 오세요.',bh:'신체 활동 + 수분 → 전전두엽 혈류량 회복',
+    em:['오늘 최고 기록! 꾸준함이 능력이 됩니다.'],
+    rt:'강화 이론 — 규칙적 뽀모도로는 집중 습관을 신경 회로에 각인시킵니다.',ri:'🍅',rtc:'#c4816a'},
+  flow:{bg:'radial-gradient(ellipse at 50% 0%, rgba(168,158,201,.2) 0%, transparent 60%), radial-gradient(ellipse at 10% 70%, rgba(28,26,46,.9) 0%, var(--ink) 70%)',
+    pill:'플로우타임',rc:'flow-c',
+    sm:'집중이 끝날 때까지 타이머는 기다립니다.',st:'몰입 이론 — 외부 통제 제거가 자연스러운 Flow를 만듭니다',
+    fm:[{t:'흐름에 맡기세요. 시계는 잊어도 됩니다.',h:'시간 왜곡 — 몰입 상태의 자연스러운 특성'},
+        {t:'몰입 중입니다. 방해 없이 계속하세요.',h:'Flow state 유지 — Csikszentmihalyi'},
+        {t:'120분 경과. 심호흡 3번 해보세요.',h:'마이크로 회복 → 인지 자원 부분 복구'}],
+    bm:'충분히 쉬어야 다음 집중도 깊어집니다.',bh:'피로 회복 모델 — 집중:휴식 = 4:1 비율 권장',
+    em:['흐름을 믿었고, 흐름이 답했습니다.','오늘 가장 긴 몰입이 당신의 최적 집중 구간입니다.'],
+    rt:'메타인지 피드백 — 몰입 패턴 인식이 다음 세션을 깊게 합니다.',ri:'〰️',rtc:'#a89ec9'}
+};
+var STAGES=[
+  {w:'1주차',n:'씨앗 단계',i:'🌱',need:100,d:'화폐 100개 모으기',u:'알림 커스터마이즈 해금'},
+  {w:'2주차',n:'새싹 단계',i:'🌿',need:300,d:'화폐 300개 누적',u:'최적 집중 시간대 분석 해금'},
+  {w:'3주차',n:'줄기 단계',i:'🌳',need:700,d:'화폐 700개 + HP 70 이상',u:'AI 모드 추천 해금'},
+  {w:'4주차',n:'꽃 단계',  i:'🌸',need:1500,d:'화폐 1500개 + 20회 세션',u:'월간 집중 리포트 생성'}
+];
+var BADGES=[
+  {id:'first',e:'🌱',n:'첫 집중',c:function(){return S.sessions>=1;}},
+  {id:'s5',e:'⚡',n:'5세션',c:function(){return S.sessions>=5;}},
+  {id:'s20',e:'🔥',n:'20세션',c:function(){return S.sessions>=20;}},
+  {id:'m60',e:'⏰',n:'총 1시간',c:function(){return S.totalMin>=60;}},
+  {id:'m300',e:'💎',n:'총 5시간',c:function(){return S.totalMin>=300;}},
+  {id:'hp100',e:'❤',n:'완전 HP',c:function(){return S.hp>=100;}},
+  {id:'mp100',e:'💙',n:'완전 MP',c:function(){return S.mp>=100;}},
+  {id:'str5',e:'🎯',n:'5연속',c:function(){return S.streak>=5;}},
+  {id:'pf',e:'🍅',n:'풀 뽀모도로',c:function(){return S.history.some(function(h){return h.pf;});}},
+  {id:'self1',e:'〜',n:'자율인',c:function(){return S.history.some(function(h){return h.mode==='self';});}},
+  {id:'flow1',e:'〰',n:'플로워',c:function(){return S.history.some(function(h){return h.mode==='flow';});}},
+  {id:'all3',e:'🏆',n:'OS 마스터',c:function(){var ms=S.history.map(function(h){return h.mode;});return ['self','pomo','flow'].every(function(m){return ms.indexOf(m)>=0;});}},
+  {id:'c500',e:'🪙',n:'화폐 부자',c:function(){return (S.sc+S.pc+S.fc)>=500;}},
+  {id:'deep',e:'🎋',n:'깊은 집중',c:function(){return S.history.some(function(h){return h.min>=45;});}},
+  {id:'night',e:'🌙',n:'야행성',c:function(){return S.history.some(function(h){var hr=new Date(h.ts).getHours();return hr>=22||hr<4;});}},
+  {id:'st1',e:'🌟',n:'첫 업그레이드',c:function(){return totalC()>=100;}}
+];
+
+/* ─────────── HELPERS ─────────── */
+function totalC(){return S.sc+S.pc+S.fc;}
+function curStage(){var tc=totalC();for(var i=STAGES.length-1;i>=0;i--)if(tc>=STAGES[i].need)return i;return -1;}
+function stProg(si){var tc=totalC();if(si<0)return tc/STAGES[0].need;if(si>=STAGES.length-1)return 1;var d=STAGES[si].need,nx=STAGES[si+1].need;return Math.min(1,(tc-d)/(nx-d));}
+function calcCoin(m,md,pf){if(md==='self')return Math.round(m*1.5);if(md==='pomo')return m*2+(pf?50:0);if(md==='flow')return m>=45?Math.round(m*2.5):m>=20?Math.round(m*1.8):Math.round(m*1.2);return m;}
+function calcStats(m,md){var hD=0,mD=0,xD=0;if(md==='self'){hD=Math.min(m,20);mD=-Math.max(0,m-30)*.3;xD=m;}else if(md==='pomo'){hD=Math.min(m*.8,15);mD=-5;xD=m*1.2;}else{hD=Math.min(m,22);mD=-Math.max(0,m-20)*.4;xD=m*1.5;}mD+=10;return{hD:Math.round(hD),mD:Math.round(mD),xD:Math.round(xD)};}
+function applyStats(hD,mD,xD){S.hp=Math.max(0,Math.min(100,S.hp+hD));S.mp=Math.max(0,Math.min(100,S.mp+mD));S.xp+=xD;}
+function chkBadges(){var nw=[];BADGES.forEach(function(b){if(S.badges.indexOf(b.id)<0&&b.c()){S.badges.push(b.id);nw.push(b);}});return nw;}
+function pad(n){return n<10?'0'+n:''+n;}
+function fmt(s){return pad(Math.floor(s/60))+':'+pad(s%60);}
+
+/* ─────────── UI UPDATE ─────────── */
+function updateSel(){
+  document.getElementById('sel-sc').textContent=S.sc;
+  document.getElementById('sel-pc').textContent=S.pc;
+  document.getElementById('sel-fc').textContent=S.fc;
+  document.getElementById('sel-hp').style.width=S.hp+'%';
+  document.getElementById('sel-hp-n').textContent=S.hp;
+  document.getElementById('sel-mp').style.width=S.mp+'%';
+  document.getElementById('sel-mp-n').textContent=S.mp;
+  var xv=Math.min(S.xp%100,100);
+  document.getElementById('sel-xp').style.width=xv+'%';
+  document.getElementById('sel-xp-n').textContent=xv+'%';
+  var si=curStage();
+  document.getElementById('mm-stage').textContent=si>=0?STAGES[si].n:'씨앗 준비 중';
+  var nx=si+1;
+  if(nx<STAGES.length){var p=Math.round(stProg(si)*100);document.getElementById('mm-hint').textContent='다음: '+STAGES[nx].n+' ('+p+'%) → 보기';}
+  else document.getElementById('mm-hint').textContent='모든 단계 완료! → 보기';
+  for(var i=0;i<4;i++){var d=document.getElementById('mmd'+i);d.className='mm-dot'+(i<=si?' done':(i===si+1?' active':''));}
+}
+function updSesStatus(){
+  document.getElementById('ss-hp').textContent=S.hp;
+  document.getElementById('ss-mp').textContent=S.mp;
+  document.getElementById('ss-coin').textContent=totalC();
+}
+function updateDash(){
+  document.getElementById('d-hp-f').style.width=S.hp+'%';
+  document.getElementById('d-hp-n').textContent=S.hp+' / 100';
+  document.getElementById('d-mp-f').style.width=S.mp+'%';
+  document.getElementById('d-mp-n').textContent=S.mp+' / 100';
+  var xv=Math.min(S.xp%100,100);
+  document.getElementById('d-xp-f').style.width=xv+'%';
+  document.getElementById('d-xp-n').textContent=S.xp+' / 100 (Lv.'+(1+Math.floor(S.xp/100))+')';
+  document.getElementById('dh-lv').textContent='Lv.'+(1+Math.floor(S.xp/100));
+  document.getElementById('d-sc').textContent=S.sc;
+  document.getElementById('d-pc').textContent=S.pc;
+  document.getElementById('d-fc').textContent=S.fc;
+  // monthly
+  var mp=document.getElementById('month-panel');mp.innerHTML='';var si=curStage();
+  STAGES.forEach(function(st,i){
+    var done=i<=si,active=i===si+1,locked=i>si+1;
+    var prog=done?100:(active?Math.round(stProg(si)*100):0);
+    var el=document.createElement('div');el.className='mst';
+    var tag=done?'<span class="mst-tag mst-done">✓ '+st.u+'</span>':
+             active?'<div class="mst-pb"><div class="mst-track"><div class="mst-fill" style="width:'+prog+'%;background:var(--rose2);"></div></div><span class="mst-pct">'+prog+'%</span></div>':
+             '<span class="mst-tag mst-locked">화폐 '+st.need+'개 필요</span>';
+    el.innerHTML='<div class="mst-left"><div class="mst-ico">'+st.i+'</div><div class="mst-wk">'+st.w+'</div></div>'
+      +'<div class="mst-body"><div class="mst-name">'+st.n+'</div><div class="mst-desc">'+st.d+'</div>'+tag+'</div>';
+    mp.appendChild(el);
+  });
+  // badges
+  var bg=document.getElementById('badge-grid');bg.innerHTML='';
+  BADGES.forEach(function(b){
+    var earned=S.badges.indexOf(b.id)>=0;
+    var el=document.createElement('div');el.className='bg-item'+(earned?'':' locked');el.title=b.n;
+    el.innerHTML='<div class="bg-ico">'+b.e+'</div><div class="bg-name">'+b.n+'</div>';
+    bg.appendChild(el);
+  });
+}
+
+/* ─────────── REWARD DISPLAY ─────────── */
+function showReward(fMin,cg,sc2,nb,pf){
+  var cfg=MC[mode];
+  document.getElementById('rov-ico').textContent=cfg.ri;
+  document.getElementById('rov-title').textContent=fMin+'분 집중 완료!';
+  document.getElementById('rov-sub').textContent='"'+cfg.em[Math.floor(Math.random()*cfg.em.length)]+'"';
+  var gains=document.getElementById('rov-gains');gains.innerHTML='';
+  var ci={self:'rc-self',pomo:'rc-pomo',flow:'rc-flow'};
+  var cico={self:'🍃',pomo:'🍅',flow:'〰'};
+  var cnm={self:'자유 에너지',pomo:'집중 토큰',flow:'플로우 결정'};
+  var e1=document.createElement('div');e1.className='rov-coin '+ci[mode];e1.innerHTML=cico[mode]+' +'+cg+' '+cnm[mode];gains.appendChild(e1);
+  if(pf){var e2=document.createElement('div');e2.className='rov-coin rc-bonus';e2.innerHTML='🎉 +50 완주 보너스';gains.appendChild(e2);}
+  var stats=document.getElementById('rov-stats');stats.innerHTML='';
+  [{i:'❤',v:sc2.hD,l:'HP',c:sc2.hD>=0?'#7aab8e':'#e07070'},{i:'💙',v:sc2.mD,l:'MP',c:sc2.mD>=0?'#a89ec9':'#e07070'},{i:'⭐',v:'+'+sc2.xD,l:'XP',c:'#d4a843'}].forEach(function(s){
+    var e=document.createElement('div');e.className='rs';
+    e.innerHTML='<div class="rs-ico">'+s.i+'</div><div class="rs-val" style="color:'+s.c+'">'+(typeof s.v==='number'?(s.v>=0?'+':'')+s.v:s.v)+'</div><div class="rs-lbl">'+s.l+'</div>';
+    stats.appendChild(e);
+  });
+  var nb2=document.getElementById('rov-badge');
+  if(nb&&nb.length>0){nb2.className='rov-badge show';nb2.innerHTML='🏅 새 배지! '+nb.map(function(b){return b.e+' '+b.n;}).join('  ');}else nb2.className='rov-badge';
+  var th=document.getElementById('rov-theory');th.textContent=cfg.rt;th.style.borderLeftColor=cfg.rtc;
+  var rb=document.getElementById('rov-btn');rb.style.background=cfg.rtc;rb.style.color=mode==='pomo'?'#fff':'var(--ink)';
+  document.getElementById('rov').classList.add('show');
+  if(fMin>=30)confetti(3500);
+  sndReward(fMin>=20);
+}
+function closeReward(){document.getElementById('rov').classList.remove('show');showScreen('dash');}
+
+/* ─────────── MODE SELECT ─────────── */
+function selectMode(m){
+  mode=m;var cfg=MC[m];
+  document.getElementById('ses-bg').style.background=cfg.bg;
+  document.getElementById('mpill').textContent=cfg.pill;
+  var ses=document.getElementById('sc-ses');
+  // ring color
+  var rf=document.getElementById('rf');rf.className='rf '+cfg.rc;
+  // main btn color
+  document.getElementById('mb').className='btn-main '+cfg.rc;
+  document.getElementById('pomo-dots').style.display=m==='pomo'?'flex':'none';
+  document.getElementById('breath-dot').classList.remove('vis');
+  resetTimer();setFb(cfg.sm,cfg.st);
+  if(m==='pomo'){secLeft=1500;totSec=1500;updDisp(secLeft);document.getElementById('tph').textContent='집중';document.getElementById('tlb').textContent='25분 집중 타이머';}
+  else{secLeft=0;totSec=0;document.getElementById('td').textContent='00:00';document.getElementById('tph').textContent='집중';document.getElementById('tlb').textContent=m==='flow'?'자유롭게 집중하세요':'원하는 만큼 집중하세요';document.getElementById('rf').style.strokeDashoffset='0';}
+  updSesStatus();showScreen('ses');sndStart();
+}
+
+/* ─────────── TIMER ─────────── */
+function updDisp(s){document.getElementById('td').textContent=fmt(s);}
+function updRing(c,t){var ci=540,p=t>0?c/t:0;document.getElementById('rf').style.strokeDashoffset=(ci*(1-p)).toFixed(1);}
+function setFb(txt,th){
+  var f=document.getElementById('fb-txt'),h=document.getElementById('fb-th');
+  f.style.opacity='0';setTimeout(function(){f.textContent=txt;h.textContent=th||'';f.style.opacity='1';},220);
+}
+function resetTimer(){
+  if(tInt){clearInterval(tInt);tInt=null;}
+  tState='idle';focSec=0;pomoCount=0;
+  document.getElementById('mb').textContent='집중 시작';
+  document.getElementById('frh').classList.remove('vis');
+  for(var i=0;i<4;i++)document.getElementById('pd'+i).classList.remove('dn');
+}
+function handleMain(){
+  if(tState==='idle')startFocus();
+  else if(tState==='focus'&&(mode==='self'||mode==='flow'))startBreak();
+  else if(tState==='break')startFocus();
+}
+function startFocus(){
+  tState='focus';document.getElementById('tph').textContent='집중';
+  document.getElementById('mb').textContent=mode==='pomo'?'집중 중...':'지금 쉬기';
+  document.getElementById('frh').classList.remove('vis');
+  var cfg=MC[mode];
+  if(mode==='flow'){
+    document.getElementById('breath-dot').classList.add('vis');
+    tInt=setInterval(function(){focSec++;updDisp(focSec);updRing(focSec%3600,3600);if(focSec===600)setFb(cfg.fm[0].t,cfg.fm[0].h);if(focSec===1800)setFb(cfg.fm[2].t,cfg.fm[2].h);},1000);
+    setFb(cfg.fm[1].t,cfg.fm[1].h);
+  }else if(mode==='pomo'){
+    secLeft=1500;totSec=1500;updDisp(secLeft);setFb(cfg.sm,cfg.st);
+    tInt=setInterval(function(){secLeft--;focSec++;updDisp(secLeft);updRing(secLeft,totSec);if(secLeft===900)setFb(cfg.fm[0].t,cfg.fm[0].h);if(secLeft===300)setFb(cfg.fm[2].t,cfg.fm[2].h);if(secLeft<=0){clearInterval(tInt);pomoEnd();}},1000);
+  }else{
+    tInt=setInterval(function(){focSec++;updDisp(focSec);updRing(focSec%5400,5400);if(focSec===1800)setFb(cfg.fm[0].t,cfg.fm[0].h);if(focSec===3600)setFb(cfg.fm[1].t,cfg.fm[1].h);if(focSec===5400){setFb(cfg.fm[2].t,cfg.fm[2].h);sndWarn();}},1000);
+    setFb(cfg.fm[1].t,cfg.fm[1].h);
+  }
+}
+function startBreak(){
+  clearInterval(tInt);tState='break';
+  document.getElementById('breath-dot').classList.remove('vis');
+  var cfg=MC[mode],bSec;
+  if(mode==='flow'){bSec=Math.ceil(focSec/4);var bm=Math.ceil(bSec/60),fm=Math.ceil(focSec/60);document.getElementById('frh').textContent=fm+'분 집중 → 권장 휴식 '+bm+'분';document.getElementById('frh').classList.add('vis');sndFlowEnd();}
+  else{bSec=300;sndPomoDone();}
+  secLeft=bSec;totSec=bSec;
+  document.getElementById('tph').textContent='휴식';document.getElementById('tlb').textContent='잠시 쉬어가세요';
+  document.getElementById('mb').textContent='집중 재시작';setFb(cfg.bm,cfg.bh);
+  updDisp(secLeft);updRing(secLeft,totSec);
+  tInt=setInterval(function(){secLeft--;updDisp(secLeft);updRing(secLeft,totSec);if(secLeft<=0){clearInterval(tInt);sndStart();setFb('준비됐나요? 다시 집중을 시작하세요.','회복 완료 → 인지 자원 복구');document.getElementById('tlb').textContent='시작 버튼을 눌러주세요';tState='idle';document.getElementById('mb').textContent='집중 시작';}},1000);
+}
+function pomoEnd(){
+  pomoCount++;if(pomoCount<=4)document.getElementById('pd'+(pomoCount-1)).classList.add('dn');
+  sndPomoDone();
+  if(pomoCount>=4){endSession(true);return;}
+  tState='break';secLeft=300;totSec=300;
+  document.getElementById('tph').textContent='휴식';document.getElementById('tlb').textContent='5분 휴식';
+  document.getElementById('mb').textContent='집중 재시작';setFb(MC.pomo.bm,MC.pomo.bh);
+  updDisp(secLeft);updRing(secLeft,totSec);
+  tInt=setInterval(function(){secLeft--;updDisp(secLeft);updRing(secLeft,totSec);if(secLeft<=0){clearInterval(tInt);sndStart();setFb('다음 뽀모도로를 시작하세요.','반복 훈련 → 신경 회로 강화');tState='idle';document.getElementById('mb').textContent='집중 시작';}},1000);
+}
+function endSession(pf){
+  clearInterval(tInt);tState='idle';
+  var fMin=Math.max(1,Math.ceil(focSec/60));
+  var cg=calcCoin(fMin,mode,pf);
+  if(mode==='self')S.sc+=cg;else if(mode==='pomo')S.pc+=cg+(pf?50:0);else S.fc+=cg;
+  var sc2=calcStats(fMin,mode);applyStats(sc2.hD,sc2.mD,sc2.xD);
+  S.totalMin+=fMin;S.sessions++;S.streak++;
+  S.history.push({mode:mode,min:fMin,ts:Date.now(),pf:!!pf});
+  var nb=chkBadges();
+  stopBg();showReward(fMin,cg,sc2,nb,pf);
+  updateSel();updSesStatus();
+}
+function goBack(){clearInterval(tInt);stopBg();resetTimer();showScreen('sel');}
+
+/* ─────────── AUDIO ─────────── */
+function ac2(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function tone(f,tp,d,g,dl,ctx){var o=ctx.createOscillator(),gn=ctx.createGain();o.connect(gn);gn.connect(ctx.destination);o.type=tp;o.frequency.value=f;var t=ctx.currentTime+(dl||0);gn.gain.setValueAtTime(.0001,t);gn.gain.linearRampToValueAtTime(g,t+.05);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.1);}
+function sndStart(){var c=ac2();tone(528,'sine',2,.28,0,c);tone(264,'sine',2.5,.1,0,c);}
+function sndPomoDone(){var c=ac2();tone(880,'sine',.6,.35,0,c);tone(880,'sine',.6,.35,.75,c);}
+function sndReward(big){var c=ac2();[523,659,784].forEach(function(n,i){tone(n,'sine',.55,.35,i*.22,c);});if(big)setTimeout(function(){[784,880,1046].forEach(function(n,i){tone(n,'sine',.5,.28,i*.15,c);});},900);}
+function sndFlowEnd(){var c=ac2();for(var i=0;i<8;i++)tone(440+i*18,'sine',1.4,.02+i*.033,i*.18,c);}
+function sndWarn(){var c=ac2();tone(220,'sine',.9,.25,0,c);}
+function startBg(type){
+  stopBg();var ctx=ac2();bgGain=ctx.createGain();bgGain.gain.value=0;bgGain.connect(ctx.destination);
+  function sn(gn){var bl=ctx.sampleRate*3,buf=ctx.createBuffer(1,bl,ctx.sampleRate),d=buf.getChannelData(0);for(var i=0;i<bl;i++)d[i]=(Math.random()*2-1)*.18;var s=ctx.createBufferSource(),f=ctx.createBiquadFilter();f.type=(type==='rain')?'lowpass':'bandpass';f.frequency.value=(type==='rain')?1100:600;if(type!=='rain')f.Q.value=.5;s.buffer=buf;s.connect(f);f.connect(gn);s.start();s.stop(ctx.currentTime+3);s.onended=function(){if(bgActive===type)sn(gn);};bgSrc=s;}
+  function sl(gn,st){[261,329,392,349,261,329,392,440].forEach(function(n,i){var o=ctx.createOscillator(),g2=ctx.createGain(),t=st+i*.55;o.type='triangle';o.frequency.value=n;o.connect(g2);g2.connect(gn);g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.1,t+.05);g2.gain.exponentialRampToValueAtTime(.001,t+.5);o.start(t);o.stop(t+.6);});setTimeout(function(){if(bgActive==='lofi')sl(gn,ctx.currentTime);},4500);}
+  if(type==='rain'||type==='forest')sn(bgGain);else if(type==='lofi')sl(bgGain,ctx.currentTime);else if(type==='binaural'){[200,240].forEach(function(f){var o=ctx.createOscillator();o.type='sine';o.frequency.value=f;o.connect(bgGain);o.start();bgSrc=o;});}
+  bgGain.gain.setValueAtTime(0,ctx.currentTime);bgGain.gain.linearRampToValueAtTime(.26,ctx.currentTime+1.5);
+}
+function stopBg(){if(bgSrc){try{bgSrc.stop();}catch(e){}bgSrc=null;}if(bgGain){try{bgGain.gain.setValueAtTime(bgGain.gain.value,audioCtx.currentTime);bgGain.gain.linearRampToValueAtTime(0,audioCtx.currentTime+.5);}catch(e){}bgGain=null;}}
+function toggleBg(type){['rain','lofi','forest','binaural'].forEach(function(t){document.getElementById('tg-'+t).classList.remove('on');});if(bgActive===type){bgActive=null;stopBg();}else{bgActive=type;document.getElementById('tg-'+type).classList.add('on');startBg(type);}}
+
+/* ─────────── CONFETTI ─────────── */
+function confetti(dur){
+  var cv=document.getElementById('cnv');cv.width=innerWidth;cv.height=innerHeight;
+  var ctx=cv.getContext('2d'),ps=[],cols=['#7aab8e','#c4816a','#a89ec9','#d4a843','#e8a98e'];
+  for(var i=0;i<90;i++)ps.push({x:Math.random()*cv.width,y:-10,vx:(Math.random()-.5)*4,vy:Math.random()*4+2,c:cols[Math.floor(Math.random()*cols.length)],sz:Math.random()*8+4,r:Math.random()*360,vr:(Math.random()-.5)*8});
+  var st=Date.now();
+  (function draw(){var el=Date.now()-st;ctx.clearRect(0,0,cv.width,cv.height);var alive=false;ps.forEach(function(p){if(p.y>cv.height+20)return;alive=true;p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r*Math.PI/180);ctx.fillStyle=p.c;ctx.globalAlpha=Math.max(0,1-el/dur);ctx.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz*.6);ctx.restore();});if(alive&&el<dur)requestAnimationFrame(draw);else ctx.clearRect(0,0,cv.width,cv.height);})();
+}
+
+/* ─────────── SOUND PANEL ─────────── */
+function openSound(){document.getElementById('sp-ov').classList.add('open');}
+function closeSound(){document.getElementById('sp-ov').classList.remove('open');}
+function closeSoundBg(e){if(e.target===document.getElementById('sp-ov'))closeSound();}
+
+function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+</script>
+
+<div id="install-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:500;background:#2e2b45;border-top:1px solid rgba(255,255,255,.12);padding:14px 20px;display:none;align-items:center;gap:12px;">
+  <img src="icons/icon-72x72.png" width="36" height="36" style="border-radius:8px;" alt="앱 아이콘">
+  <div style="flex:1;">
+    <div style="font-size:13px;font-weight:500;color:rgba(240,235,224,.95);">홈 화면에 추가</div>
+    <div style="font-size:11px;color:rgba(240,235,224,.5);margin-top:1px;">앱처럼 사용하세요 · 오프라인 동작</div>
+  </div>
+  <button id="install-yes" style="background:#7aab8e;border:none;border-radius:10px;padding:8px 16px;font-size:12px;font-weight:500;color:#1c1a2e;cursor:pointer;font-family:inherit;">설치</button>
+  <button id="install-no" onclick="document.getElementById('install-banner').style.display='none'" style="background:rgba(255,255,255,.08);border:none;border-radius:10px;padding:8px 12px;font-size:12px;color:rgba(240,235,224,.5);cursor:pointer;font-family:inherit;">나중에</button>
+</div>
+
+<div id="offline-banner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:500;background:#c4816a;padding:8px 20px;text-align:center;font-size:12px;color:#fff;font-family:'Gowun Dodum',sans-serif;">
+  오프라인 상태입니다. 캐시된 앱을 사용 중입니다.
+</div>
+
+<script>
+/* ── SERVICE WORKER 등록 ── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('/sw.js')
+      .then(function(reg) {
+        console.log('[SW] 등록 성공:', reg.scope);
+        reg.addEventListener('updatefound', function() {
+          var newWorker = reg.installing;
+          newWorker.addEventListener('statechange', function() {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              showToast('앱이 업데이트되었습니다. 새로고침 후 적용됩니다.');
+            }
+          });
+        });
+      })
+      .catch(function(err) { console.log('[SW] 등록 실패:', err); });
+  });
+}
+
+/* ── 오프라인 감지 ── */
+function updateOnlineStatus() {
+  var banner = document.getElementById('offline-banner');
+  if (banner) banner.style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online',  updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+/* ── PWA 설치 프롬프트 ── */
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var banner = document.getElementById('install-banner');
+  if (banner) { banner.style.display = 'flex'; }
+});
+var yesBtn = document.getElementById('install-yes');
+if (yesBtn) {
+  yesBtn.addEventListener('click', function() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(choice) {
+        if (choice.outcome === 'accepted') showToast('앱이 홈 화면에 추가되었습니다!');
+        deferredPrompt = null;
+        document.getElementById('install-banner').style.display = 'none';
+      });
+    }
+  });
+}
+window.addEventListener('appinstalled', function() {
+  showToast('설치 완료! 홈 화면에서 앱을 열어보세요.');
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+/* ── URL 파라미터로 모드 바로 시작 ── */
+window.addEventListener('DOMContentLoaded', function() {
+  var params = new URLSearchParams(window.location.search);
+  var urlMode = params.get('mode');
+  if (urlMode && ['self','pomo','flow'].indexOf(urlMode) >= 0) {
+    // 온보딩 건너뛰고 바로 해당 모드 시작
+    setTimeout(function() { selectMode(urlMode); }, 100);
+  }
+});
+
+/* ── 로컬 스토리지로 상태 유지 ── */
+(function() {
+  // 저장
+  var _origEnd = window.endSession;
+  function saveState() {
+    try { localStorage.setItem('sueo_state', JSON.stringify(S)); } catch(e) {}
+  }
+
+  // 불러오기
+  try {
+    var saved = localStorage.getItem('sueo_state');
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      // 유효한 키만 복원
+      var keys = ['hp','mp','xp','sc','pc','fc','totalMin','sessions','streak','badges','history'];
+      keys.forEach(function(k) { if (parsed[k] !== undefined) S[k] = parsed[k]; });
+    }
+  } catch(e) {}
+
+  // endSession 후 자동 저장 (원래 함수 래핑)
+  var _orig = endSession;
+  window.endSession = function(pf) {
+    _orig(pf);
+    setTimeout(saveState, 300);
+  };
+
+  // 페이지 닫힐 때도 저장
+  window.addEventListener('beforeunload', saveState);
+  window.addEventListener('pagehide', saveState);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "name": "쉬어 — 집중 운영체제",
+  "short_name": "쉬어",
+  "description": "집중과 휴식의 리듬을 되찾는 나만의 운영체제. 자율 휴식, 뽀모도로, 플로우타임 3가지 모드와 3층 보상 시스템.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1a2e",
+  "theme_color": "#1c1a2e",
+  "lang": "ko",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-72x72.png",   "sizes": "72x72",   "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-96x96.png",   "sizes": "96x96",   "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-128x128.png", "sizes": "128x128", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-144x144.png", "sizes": "144x144", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-152x152.png", "sizes": "152x152", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-384x384.png", "sizes": "384x384", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "자율 휴식 시작",
+      "short_name": "자율",
+      "description": "자율 휴식 모드로 바로 시작",
+      "url": "/index.html?mode=self",
+      "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "뽀모도로 시작",
+      "short_name": "뽀모도로",
+      "description": "25분 뽀모도로 세션 시작",
+      "url": "/index.html?mode=pomo",
+      "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "플로우타임 시작",
+      "short_name": "플로우",
+      "description": "플로우타임 모드로 바로 시작",
+      "url": "/index.html?mode=flow",
+      "icons": [{ "src": "icons/icon-96x96.png", "sizes": "96x96" }]
+    }
+  ]
+}
